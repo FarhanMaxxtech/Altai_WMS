@@ -1,0 +1,142 @@
+# Altai WMS — How to Run Everything
+
+Quick reference for starting the full system. Three things need to run at once: backend, frontend, and the RFID device push.
+
+---
+
+## 1. Start the NestJS Backend
+
+```bash
+cd "C:\Users\ASUS\Documents\Coding Project\ALTAI-WMS\WMS-Backend"
+npm run start:dev
+```
+
+Wait until you see:
+```
+LOG [Bootstrap] Maxxtech RFID Platform listening on port 3000
+```
+
+Backend runs at `http://localhost:3000`
+
+---
+
+## 2. Start the React Frontend
+
+Open a **new terminal** (keep the backend one running):
+
+```bash
+cd "C:\Users\ASUS\Documents\Coding Project\ALTAI-WMS\WMS-Dashboard"
+npm run dev
+```
+
+Frontend runs at `http://localhost:5173`
+
+---
+
+## 3. Start the RFID Device HTTP Push
+
+Open a **third terminal**:
+
+```bash
+cd "C:\Users\ASUS\Documents\Coding Project\ALTAI-WMS"
+node configure-http-push.cjs
+```
+
+Wait for the first `AutoInvSet:OK` response, then press `Ctrl+C` — the device keeps scanning and pushing on its own after that. You don't need to keep this terminal open.
+
+**Device info:**
+- IP: `192.168.100.187`
+- Port: `8080`
+- Pushes scans to: `http://192.168.100.146:3000/rfid-events`
+
+If the device IP changes (e.g. after a power cycle or router reset), find it again:
+```bash
+node find-device.cjs
+```
+
+---
+
+## Pages
+
+| URL | Page |
+|---|---|
+| `http://localhost:5173/` | Dashboard — live pallet tracking |
+| `http://localhost:5173/devices` | Devices — register/edit/remove RFID readers |
+| `http://localhost:5173/register` | Register Tag — scan or bulk upload EPCs |
+
+---
+
+## Common Issues
+
+**Backend won't connect to database**
+- Make sure PostgreSQL is running (check Services or pgAdmin)
+- Check `.env` file has correct `DB_PASSWORD` matching what's set in pgAdmin
+
+**CORS error in browser console**
+- Backend's `main.ts` must have `app.enableCors({ origin: 'http://localhost:5173' })`
+
+**Tag scan rejected — "Tag not registered in system"**
+- Normal — the tag's EPC isn't in the `rfid_tags` table yet. Register it via the Register Tag page.
+
+**Tag scan rejected — "No rule matched"**
+- The pallet's current state doesn't match what the zone/rule expects. See "Resetting Test Data" below.
+
+**Device not responding / wrong IP**
+- Run `node find-device.cjs` to rescan the network and find its current IP
+
+---
+
+## Resetting Test Data
+
+To wipe all pallets, tags, and movement history and start fresh (testing only — never run in production):
+
+```sql
+DELETE FROM movements;
+DELETE FROM read_events;
+DELETE FROM rfid_tags;
+DELETE FROM tracked_items;
+```
+
+Run in pgAdmin, connected to the `maxxtech_sri_ternak` database.
+
+---
+
+## Changing a Reader's Zone (Inbound ↔ Outbound)
+
+Use the **Devices page** in the UI — click **Edit** on the device, change the Zone dropdown, and save. This automatically updates both the `devices` table and the linked `readers` table.
+
+---
+
+## Adjusting RFID Sensitivity
+
+If scans are too inconsistent (tag right on the scanner gets rejected) or too far-reaching (random tags nearby get picked up):
+
+**Power** — controls read range. Lower = shorter range.
+```javascript
+// In a .cjs script, connect to device and send:
+{ OP: 'PowersSet', powers: [{ ant: 1, read: 1000, write: 1000 }] }
+```
+- `1000` (10 dBm) — good for office desk testing
+- `2500-3300` (25-33 dBm) — for real warehouse ceiling mount
+
+**RSSI guard** — controls how strong a signal must be to count as a valid scan. Edit in:
+```
+WMS-Backend/config/clients/sri-ternak.yaml
+```
+```yaml
+guards:
+  - { type: min_rssi, value: -70 }   # more lenient
+```
+Lower (more negative) number = accepts weaker signals = more lenient.
+
+---
+
+## Project Structure
+
+```
+ALTAI-WMS/
+  WMS-Backend/      → NestJS API (port 3000)
+  WMS-Dashboard/     → React frontend (port 5173)
+  find-device.cjs              → scan network for the RFID device
+  configure-http-push.cjs      → tell device to push scans to backend
+```

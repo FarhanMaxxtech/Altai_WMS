@@ -1,0 +1,282 @@
+:root {
+  --sidebar-width: 260px;
+  --bg-dark: #121214;
+  --bg-card: #1a1a1e;
+  --border-muted: #2d2d34;
+  --text-bright: #ffffff;
+  --text-muted: #a0a0aa;
+  --accent-color: #3b82f6;
+  --accent-hover: #2563eb;
+  --success-green: #10b981;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background-color: #09090b;
+  color: var(--text-bright);
+}
+
+/* Master Grid Structure Layout */
+.app-container {
+  display: flex;
+  min-height: 100vh;
+  width: 100vw;
+}
+
+/* 1. SIDEBAR NAVIGATION STYLES */
+.sidebar {
+  width: var(--sidebar-width);
+  background-color: var(--bg-dark);
+  border-right: 1px solid var(--border-muted);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px;
+  box-sizing: border-box;
+
+  .brand {
+    margin-bottom: 32px;
+    padding-left: 8px;
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 1px;
+      color: var(--accent-color);
+    }
+    small {
+      color: var(--text-muted);
+    }
+  }
+
+  .nav-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 500;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+
+      &:hover {
+        background-color: #1e1e24;
+        color: var(--text-bright);
+      }
+
+      &.active {
+        background-color: var(--accent-color);
+        color: var(--text-bright);
+      }
+    }
+  }
+}
+
+/* 2. MAIN CONTAINER AREA STYLES */
+.main-content {
+  flex-grow: 1;
+  padding: 40px;
+  box-sizing: border-box;
+  overflow-y: auto;
+
+  h1 {
+    margin-top: 0;
+    font-size: 28px;
+  }
+  p {
+    color: var(--text-muted);
+    margin-bottom: 32px;
+  }
+}
+
+/* LIVE STATUS MONITORING VIEW (DASHBOARD) */
+.state-board {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 16px;
+}
+
+.state-column {
+  flex: 1;
+  min-width: 220px;
+  background-color: var(--bg-dark);
+  border: 1px solid var(--border-muted);
+  border-radius: 8px;
+  padding: 16px;
+
+  h3 {
+    margin-top: 0;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    border-bottom: 2px solid var(--border-muted);
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+  }
+}
+
+.card-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tag-card {
+  background-color: var(--bg-card);
+  border-left: 4px solid var(--success-green);
+  padding: 12px;
+  border-radius: 4px;
+  
+  h4 {
+    margin: 0 0 6px 0;
+    font-size: 15px;
+  }
+  code {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+    word-break: break-all;
+    margin-bottom: 6px;
+  }
+  small {
+    font-size: 10px;
+    color: var(--accent-color);
+  }
+}
+
+.empty-text {
+  font-size: 13px;
+  color: #4b5563;
+  font-style: italic;
+  display: block;
+  text-align: center;
+  padding: 12px 0;
+}
+
+/* PROVISIONING PAGES STRUCTURE (SPLIT FORM/TABLE VIEW) */
+.split-view {
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+
+  @media (max-width: 1024px) {
+    flex-direction: column;
+  }
+}
+
+/* BAREBONE FORMS */
+.barebone-form {
+  flex: 1;
+  max-width: 400px;
+  background-color: var(--bg-dark);
+  border: 1px solid var(--border-muted);
+  padding: 24px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  h3 {
+    margin-top: 0;
+    margin-bottom: 8px;
+  }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  input, select {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-muted);
+    padding: 10px;
+    border-radius: 6px;
+    color: var(--text-bright);
+    font-size: 14px;
+    outline: none;
+
+    &:focus {
+      border-color: var(--accent-color);
+    }
+  }
+}
+
+/* ACTION BUTTONS */
+.action-btn {
+  background-color: var(--accent-color);
+  color: var(--text-bright);
+  border: none;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:hover {
+    background-color: var(--accent-hover);
+  }
+}
+
+/* SEMANTIC DATA TABLES */
+.data-display {
+  flex: 2;
+  width: 100%;
+}
+
+.bare-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  background-color: var(--bg-dark);
+  border: 1px solid var(--border-muted);
+  border-radius: 8px;
+  overflow: hidden;
+
+  th, td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-muted);
+    font-size: 14px;
+  }
+
+  th {
+    background-color: #18181b;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  code {
+    color: var(--accent-color);
+    background-color: rgba(59, 130, 246, 0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+}
+
+.badge {
+  background-color: #27272a;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  
+  &.color-status {
+    background-color: rgba(16, 185, 129, 0.15);
+    color: var(--success-green);
+  }
+}
